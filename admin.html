@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FITKAMALSEN | Trainer Admin Dashboard</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080808;
+  --elev:#12110e;
+  --card:#181612;
+  --gold:#e8b86d;
+  --cream:#f1dcc3;
+  --tx:#f6f3ee;
+  --mu:#b8afa4;
+  --ln:rgba(241,220,195,.16);
+  --ln-gold:rgba(232,184,109,.35);
+  --ok:#66bb6a;
+  --warn:#ffa726;
+  --err:#ff7066;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.6 'Inter',system-ui,sans-serif;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.wrap{max-width:1200px;margin:0 auto;padding:24px}
+header.top{border-bottom:1px solid var(--ln-gold);background:rgba(12,11,9,.92);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50}
+.top-in{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.mk{font:400 1.4rem/1 'Bebas Neue',sans-serif;color:var(--cream);padding:6px 10px;border:1px solid var(--ln-gold);border-radius:8px;background:rgba(232,184,109,.08)}
+.brand strong{font:400 1.25rem/1 'Bebas Neue',sans-serif;letter-spacing:.06em;display:block}
+.brand span{font-size:12px;color:var(--gold);display:block}
+
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid transparent;background:linear-gradient(135deg,var(--cream),var(--gold));color:#12100d;font:700 14px/1 'Inter',sans-serif;cursor:pointer;transition:transform .2s,filter .2s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.o{background:transparent;color:var(--tx);border-color:var(--ln-gold)}
+.btn.o:hover{background:rgba(232,184,109,.12);border-color:var(--gold)}
+.btn.danger{background:rgba(255,112,102,.14);color:#ff9b93;border-color:rgba(255,112,102,.35)}
+.btn.danger:hover{background:rgba(255,112,102,.25)}
+.btn.sm{padding:7px 12px;font-size:12px}
+
+/* Login Screen */
+#login-view{min-height:calc(100vh - 80px);display:grid;place-items:center;padding:24px}
+.login-card{width:100%;max-width:420px;background:var(--elev);border:1px solid var(--ln-gold);border-radius:18px;padding:32px}
+.login-card h1{font:400 2.2rem/1 'Bebas Neue',sans-serif;letter-spacing:.04em;color:var(--cream);margin-bottom:8px}
+.login-card p{color:var(--mu);font-size:14px;margin-bottom:24px}
+
+/* Form Elements */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font:700 11px/1.2 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.field input,.field textarea,.field select{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;color:var(--tx);font-size:14px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold);outline:0}
+.field textarea{resize:vertical;min-height:80px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+
+/* Dashboard Layout */
+#dash-view{display:none}
+.status-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--elev);font-size:12px;color:var(--mu)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.dot.ok{background:var(--ok)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;border-bottom:1px solid var(--ln);padding-bottom:12px}
+.tab-btn{padding:9px 16px;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--mu);font:600 13px/1 'Inter',sans-serif;cursor:pointer;transition:.2s}
+.tab-btn.on,.tab-btn:hover{background:rgba(232,184,109,.15);border-color:var(--gold);color:var(--cream)}
+.panel{display:none}
+.panel.on{display:block}
+
+.card{background:var(--elev);border:1px solid var(--ln);border-radius:14px;padding:22px;margin-bottom:18px}
+.card h2{font:400 1.6rem/1 'Bebas Neue',sans-serif;letter-spacing:.04em;color:var(--cream);margin-bottom:6px}
+.card-sub{font-size:13px;color:var(--mu);margin-bottom:18px}
+
+/* Analytics */
+.stat-box{background:var(--card);border:1px solid var(--ln-gold);border-radius:12px;padding:18px}
+.stat-box strong{display:block;font:400 2.6rem/1 'Bebas Neue',sans-serif;color:var(--gold);margin-bottom:4px}
+.stat-box span{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--mu)}
+.history-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+.history-table th,.history-table td{padding:10px 12px;border-bottom:1px solid var(--ln);text-align:left}
+.history-table th{color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.bar-bg{height:8px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;min-width:100px}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--cream),var(--gold));border-radius:99px}
+
+/* Photo Grid */
+.photo-slot{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.photo-preview{aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:#0a0908;display:grid;place-items:center;color:var(--mu);font-size:12px;border:1px dashed var(--ln)}
+.photo-preview img{width:100%;height:100%;object-fit:cover}
+.slot-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Repeatable Editor Cards */
+.item-box{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:14px}
+.item-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.item-head strong{color:var(--gold);font-size:14px}
+
+.toast{position:fixed;right:20px;bottom:20px;z-index:200;padding:12px 18px;border-radius:10px;background:#191612;border:1px solid var(--gold);color:var(--cream);font-size:13px;box-shadow:0 16px 40px rgba(0,0,0,.6);display:none}
+.toast.on{display:block}
+.err-txt{color:var(--err);font-size:13px;margin-top:8px}
+
+@media(max-width:860px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="mk">FKS</span>
+      <div>
+        <strong>FITKAMALSEN</strong>
+        <span>Trainer Admin Dashboard</span>
+      </div>
+    </div>
+    <div class="top-actions" id="top-actions" style="display:none">
+      <a class="btn o sm" href="/" target="_blank" rel="noopener">View Live Site ↗</a>
+      <button class="btn o sm" id="btn-backup" type="button">Backup JSON</button>
+      <button class="btn sm" id="btn-save-all" type="button">Save All Changes</button>
+      <button class="btn danger sm" id="btn-logout" type="button">Logout</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- LOGIN VIEW -->
+  <section id="login-view">
+    <div class="login-card">
+      <h1>Trainer Login</h1>
+      <p>Sign in with your registered mobile number and password to manage photos, website text, and visitor analytics.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-phone">Mobile Number / Username</label>
+          <input id="login-phone" type="text" placeholder="6303361596" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="login-pass">Password</label>
+          <input id="login-pass" type="password" placeholder="Enter password" required autocomplete="current-password">
+        </div>
+        <button class="btn" id="login-btn" type="submit" style="width:100%">Sign In</button>
+        <p class="err-txt" id="login-err" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <section id="dash-view" class="wrap">
+    <div class="status-bar" id="status-bar"></div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn on" data-tab="analytics">Visitor Analytics</button>
+      <button type="button" class="tab-btn" data-tab="photos">Hero &amp; About Photos</button>
+      <button type="button" class="tab-btn" data-tab="clients">Client Transformations</button>
+      <button type="button" class="tab-btn" data-tab="content">About, Experience &amp; Services</button>
+      <button type="button" class="tab-btn" data-tab="contact">Contact Details</button>
+    </div>
+
+    <!-- ANALYTICS TAB -->
+    <div class="panel on" id="tab-analytics">
+      <div class="card">
+        <h2>Visitor Analytics</h2>
+        <p class="card-sub" id="analytics-note">Counts each anonymous browser once per day.</p>
+        <div class="grid-3">
+          <div class="stat-box"><strong id="stat-today">0</strong><span>Today's Visitors</span></div>
+          <div class="stat-box"><strong id="stat-yesterday">0</strong><span>Yesterday's Visitors</span></div>
+          <div class="stat-box"><strong id="stat-total">0</strong><span>Total Visitors Overall</span></div>
+        </div>
+        <table class="history-table">
+          <thead><tr><th>Date</th><th>Visitors</th><th>Trend</th></tr></thead>
+          <tbody id="analytics-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HERO & ABOUT PHOTOS TAB -->
+    <div class="panel" id="tab-photos">
+      <div class="card">
+        <h2>Home Hero Photos</h2>
+        <p class="card-sub">Upload up to 4+ hero portraits. Changes reflect immediately on the public Home page without redeployment.</p>
+        <div class="grid-4" id="hero-photos-grid"></div>
+        <div style="margin-top:16px">
+          <label class="btn o sm" style="cursor:pointer">
+            + Upload New Hero Photo
+            <input type="file" id="add-hero-file" accept="image/jpeg,image/png,image/webp" hidden>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>About Me Portrait</h2>
+        <p class="card-sub">Dedicated portrait shown in the About Me section.</p>
+        <div style="max-width:260px" id="about-photo-box"></div>
+      </div>
+    </div>
+
+    <!-- CLIENT TRANSFORMATIONS TAB -->
+    <div class="panel" id="tab-clients">
+      <div class="card">
+        <div class="item-head">
+          <div>
+            <h2>Client Transformations</h2>
+            <p class="card-sub" style="margin-bottom:0">Upload Before &amp; After photos and edit client details. Remember to click "Save All Changes" at the top.</p>
+          </div>
+          <button type="button" class="btn o sm" id="btn-add-client">+ Add Client</button>
+        </div>
+        <div id="clients-list"></div>
+      </div>
+    </div>
+
+    <!-- CONTENT, EXPERIENCE & SERVICES TAB -->
+    <div class="panel" id="tab-content">
+      <div class="card">
+        <h2>Hero &amp; About Me Text</h2>
+        <div class="grid-2">
+          <div class="field"><label>Brand / Name</label><input id="c-brand"></div>
+          <div class="field"><label>Main Tagline</label><input id="c-tagline"></div>
+        </div>
+        <div class="field"><label>Hero Subheadline</label><textarea id="c-herosub"></textarea></div>
+        <div class="field"><label>About Headline</label><input id="c-ab-head"></div>
+        <div class="field"><label>About Paragraph 1 (HTML &lt;strong&gt; supported)</label><textarea id="c-ab-lead"></textarea></div>
+        <div class="field"><label>About Paragraph 2</label><textarea id="c-ab-body"></textarea></div>
+        <div class="grid-3" id="pillars-editor"></div>
+      </div>
+
+      <div class="card">
+        <div class="item-head">
+          <h2>Skills &amp; Services</h2>
+          <button type="button" class="btn o sm" id="btn-add-service">+ Add Service</button>
+        </div>
+        <div id="services-editor"></div>
+      </div>
+    </div>
+
+    <!-- CONTACT DETAILS TAB -->
+    <div class="panel" id="tab-contact">
+      <div class="card">
+        <h2>Contact Details</h2>
+        <p class="card-sub">Updating these changes the WhatsApp, Call Now, Instagram, and Email buttons—and updates the recipient email for Resend enquiries.</p>
+        <div class="grid-2">
+          <div class="field"><label>Phone Display Number</label><input id="c-phone-display"></div>
+          <div class="field"><label>WhatsApp Digits (with country code, no +)</label><input id="c-whatsapp"></div>
+          <div class="field"><label>Email Address</label><input id="c-email" type="email"></div>
+          <div class="field"><label>Instagram URL</label><input id="c-instagram" type="url"></div>
+          <div class="field"><label>Instagram Handle</label><input id="c-handle"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let CFG = null;
+
+function showToast(msg, isErr = false) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.style.borderColor = isErr ? "var(--err)" : "var(--gold)";
+  t.classList.add("on");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("on"), 3500);
+}
+
+// Compress image client-side before uploading (keeps well under Vercel's 4.5MB payload limit)
+function compressImage(file, maxDim = 1400, quality = 0.84) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file"));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function apiJson(url, opts = {}) {
+  const res = await fetch(url, {
+    ...opts,
+    headers: { "Content-Type": "application/json", ...(opts.headers || {}) }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+  return data;
+}
+
+async function uploadPhoto(file, folder) {
+  showToast("Compressing & uploading image...");
+  const dataUrl = await compressImage(file);
+  const res = await apiJson("/api/upload", {
+    method: "POST",
+    body: JSON.stringify({ dataUrl, filename: file.name, folder })
+  });
+  return res.url;
+}
+
+async function deletePhotoUrl(url) {
+  if (!url) return;
+  try {
+    await apiJson("/api/delete-image", {
+      method: "POST",
+      body: JSON.stringify({ url })
+    });
+  } catch (err) {
+    console.warn("Delete blob warning:", err.message);
+  }
+}
+
+// Tabs
+$$(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    $$(".tab-btn").forEach(b => b.classList.toggle("on", b === btn));
+    $$(".panel").forEach(p => p.classList.toggle("on", p.id === "tab-" + btn.dataset.tab));
+  };
+});
+
+// Login / Logout
+$("#login-form").onsubmit = async e => {
+  e.preventDefault();
+  $("#login-err").textContent = "";
+  const btn = $("#login-btn");
+  btn.disabled = true;
+  try {
+    await apiJson("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        phone: $("#login-phone").value.trim(),
+        password: $("#login-pass").value
+      })
+    });
+    await enterDashboard();
+  } catch (err) {
+    $("#login-err").textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+$("#btn-logout").onclick = async () => {
+  await apiJson("/api/auth/logout", { method: "POST" }).catch(() => {});
+  location.reload();
+};
+
+async function enterDashboard() {
+  $("#login-view").style.display = "none";
+  $("#dash-view").style.display = "block";
+  $("#top-actions").style.display = "flex";
+  await Promise.all([loadHealth(), loadConfig(), loadAnalytics()]);
+}
+
+async function loadHealth() {
+  try {
+    const h = await apiJson("/api/health");
+    const i = h.integrations || {};
+    const mk = (label, ok, note) =>
+      '<span class="pill"><span class="dot ' + (ok ? 'ok' : '') + '"></span>' + label + ': ' + (ok ? 'Connected' : note) + '</span>';
+    $("#status-bar").innerHTML =
+      mk("Auth", i.auth, "Set env vars") +
+      mk("Vercel Blob", i.blob, "Local/Default mode") +
+      mk("Upstash Redis", i.redis, "Pending env vars") +
+      mk("Resend Email", i.resend, "Pending RESEND_API_KEY");
+  } catch {}
+}
+
+async function loadAnalytics() {
+  try {
+    const a = await apiJson("/api/analytics?days=14");
+    $("#stat-today").textContent = a.today ?? 0;
+    $("#stat-yesterday").textContent = a.yesterday ?? 0;
+    $("#stat-total").textContent = a.total ?? 0;
+    if (!a.configured) {
+      $("#analytics-note").textContent = a.mode === "local-dev"
+        ? "Running in local dev mode. Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN on Vercel for production."
+        : "Upstash Redis is not configured yet. Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Vercel to track live visitors.";
+    } else {
+      $("#analytics-note").textContent = "Live Upstash Redis counters (each anonymous browser counted once per day).";
+    }
+    const maxVal = Math.max(1, ...(a.history || []).map(r => r.visitors));
+    $("#analytics-rows").innerHTML = (a.history || []).map(r =>
+      '<tr><td>' + r.date + '</td><td><strong>' + r.visitors + '</strong></td><td><div class="bar-bg"><div class="bar-fill" style="width:' + Math.round((r.visitors / maxVal) * 100) + '%"></div></div></td></tr>'
+    ).join("");
+  } catch (err) {
+    $("#analytics-note").textContent = "Analytics error: " + err.message;
+  }
+}
+
+async function loadConfig() {
+  const res = await apiJson("/api/config");
+  CFG = res.config;
+  renderAllEditors();
+}
+
+function renderAllEditors() {
+  renderHeroPhotos();
+  renderAboutPhoto();
+  renderClients();
+  renderContentFields();
+  renderServices();
+  renderContactFields();
+}
+
+function renderHeroPhotos() {
+  const photos = Array.isArray(CFG.heroPhotos) ? CFG.heroPhotos : [];
+  $("#hero-photos-grid").innerHTML = photos.length ? photos.map((url, idx) =>
+    '<div class="photo-slot">' +
+      '<div class="photo-preview"><img src="' + url + '" alt="Hero photo ' + (idx + 1) + '"></div>' +
+      '<div class="slot-actions">' +
+        '<label class="btn o sm" style="cursor:pointer">Replace<input type="file" data-replace-hero="' + idx + '" accept="image/jpeg,image/png,image/webp" hidden></label>' +
+        '<button type="button" class="btn danger sm" data-del-hero="' + idx + '">Delete</button>' +
+      '</div>' +
+    '</div>'
+  ).join("") : '<p style="color:var(--mu);grid-column:1/-1">No custom hero photos uploaded yet (using built-in portrait). Click "+ Upload New Hero Photo" below.</p>';
+
+  $$("[data-replace-hero]").forEach(inp => inp.onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const idx = +inp.dataset.replaceHero;
+    try {
+      const oldUrl = CFG.heroPhotos[idx];
+      const newUrl = await uploadPhoto(f, "hero");
+      CFG.heroPhotos[idx] = newUrl;
+      await deletePhotoUrl(oldUrl);
+      await saveConfigQuiet("Hero photo replaced & published!");
+      renderHeroPhotos();
+    } catch (err) { showToast(err.message, true); }
+  });
+
+  $$("[data-del-hero]").forEach(btn => btn.onclick = async () => {
+    const idx = +btn.dataset.delHero;
+    try {
+      const oldUrl = CFG.heroPhotos.splice(idx, 1)[0];
+      await deletePhotoUrl(oldUrl);
+      await saveConfigQuiet("Hero photo deleted!");
+      renderHeroPhotos();
+    } catch (err) { showToast(err.message, true); }
+  });
+}
+
+$("#add-hero-file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const url = await uploadPhoto(f, "hero");
+    if (!Array.isArray(CFG.heroPhotos)) CFG.heroPhotos = [];
+    CFG.heroPhotos.push(url);
+    await saveConfigQuiet("Hero photo uploaded & live!");
+    renderHeroPhotos();
+  } catch (err) { showToast(err.message, true); }
+  e.target.value = "";
+};
+
+function renderAboutPhoto() {
+  const url = CFG.aboutPhoto || "";
+  $("#about-photo-box").innerHTML =
+    '<div class="photo-slot">' +
+      '<div class="photo-preview">' + (url ? '<img src="' + url + '" alt="About photo">' : 'Using built-in About portrait') + '</div>' +
+      '<div class="slot-actions">' +
+        '<label class="btn o sm" style="cursor:pointer">' + (url ? 'Replace' : 'Upload Photo') + '<input type="file" id="up-about-file" accept="image/jpeg,image/png,image/webp" hidden></label>' +
+        (url ? '<button type="button" class="btn danger sm" id="del-about-file">Reset</button>' : '') +
+      '</div>' +
+    '</div>';
+
+  $("#up-about-file").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const old = CFG.aboutPhoto;
+      CFG.aboutPhoto = await uploadPhoto(f, "about");
+      await deletePhotoUrl(old);
+      await saveConfigQuiet("About photo updated & live!");
+      renderAboutPhoto();
+    } catch (err) { showToast(err.message, true); }
+  };
+
+  if ($("#del-about-file")) {
+    $("#del-about-file").onclick = async () => {
+      try {
+        await deletePhotoUrl(CFG.aboutPhoto);
+        CFG.aboutPhoto = "";
+        await saveConfigQuiet("About photo reset!");
+        renderAboutPhoto();
+      } catch (err) { showToast(err.message, true); }
+    };
+  }
+}
+
+function renderClients() {
+  const list = Array.isArray(CFG.clients) ? CFG.clients : [];
+  $("#clients-list").innerHTML = list.map((c, idx) =>
+    '<div class="item-box">' +
+      '<div class="item-head"><strong>' + (c.label || ("Client " + (idx + 1))) + '</strong><button type="button" class="btn danger sm" data-del-client="' + idx + '">Remove Client</button></div>' +
+      '<div class="grid-3">' +
+        '<div class="field"><label>Client Label / Name</label><input data-cl-field="label" data-cl-idx="' + idx + '" value="' + escAttr(c.label) + '"></div>' +
+        '<div class="field"><label>Goal</label><input data-cl-field="goal" data-cl-idx="' + idx + '" value="' + escAttr(c.goal) + '"></div>' +
+        '<div class="field"><label>Duration</label><input data-cl-field="duration" data-cl-idx="' + idx + '" value="' + escAttr(c.duration) + '"></div>' +
+      '</div>' +
+      '<div class="field"><label>Coaching Description</label><textarea data-cl-field="desc" data-cl-idx="' + idx + '">' + escHtml(c.desc) + '</textarea></div>' +
+      '<div class="grid-2">' +
+        '<div class="photo-slot">' +
+          '<div class="photo-preview" style="aspect-ratio:16/10">' + (c.before ? '<img src="' + c.before + '" alt="Before">' : 'No Before photo (neutral placeholder)') + '</div>' +
+          '<div class="slot-actions"><label class="btn o sm" style="cursor:pointer">Upload Before<input type="file" data-cl-photo="before" data-cl-idx="' + idx + '" accept="image/jpeg,image/png,image/webp" hidden></label>' +
+          (c.before ? '<button type="button" class="btn danger sm" data-cl-del-photo="before" data-cl-idx="' + idx + '">Delete</button>' : '') + '</div>' +
+        '</div>' +
+        '<div class="photo-slot">' +
+          '<div class="photo-preview" style="aspect-ratio:16/10">' + (c.after ? '<img src="' + c.after + '" alt="After">' : 'No After photo (neutral placeholder)') + '</div>' +
+          '<div class="slot-actions"><label class="btn o sm" style="cursor:pointer">Upload After<input type="file" data-cl-photo="after" data-cl-idx="' + idx + '" accept="image/jpeg,image/png,image/webp" hidden></label>' +
+          (c.after ? '<button type="button" class="btn danger sm" data-cl-del-photo="after" data-cl-idx="' + idx + '">Delete</button>' : '') + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>'
+  ).join("");
+
+  $$("[data-cl-field]").forEach(el => el.oninput = () => {
+    CFG.clients[+el.dataset.clIdx][el.dataset.clField] = el.value;
+  });
+
+  $$("[data-del-client]").forEach(btn => btn.onclick = async () => {
+    const idx = +btn.dataset.delClient;
+    const removed = CFG.clients.splice(idx, 1)[0];
+    await deletePhotoUrl(removed?.before);
+    await deletePhotoUrl(removed?.after);
+    await saveConfigQuiet("Client removed!");
+    renderClients();
+  });
+
+  $$("[data-cl-photo]").forEach(inp => inp.onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const idx = +inp.dataset.clIdx, side = inp.dataset.clPhoto;
+    try {
+      const old = CFG.clients[idx][side];
+      CFG.clients[idx][side] = await uploadPhoto(f, "transformations");
+      await deletePhotoUrl(old);
+      await saveConfigQuiet("Client " + side + " photo uploaded!");
+      renderClients();
+    } catch (err) { showToast(err.message, true); }
+  });
+
+  $$("[data-cl-del-photo]").forEach(btn => btn.onclick = async () => {
+    const idx = +btn.dataset.clIdx, side = btn.dataset.clDelPhoto;
+    try {
+      await deletePhotoUrl(CFG.clients[idx][side]);
+      CFG.clients[idx][side] = "";
+      await saveConfigQuiet("Photo deleted!");
+      renderClients();
+    } catch (err) { showToast(err.message, true); }
+  });
+}
+
+$("#btn-add-client").onclick = () => {
+  const n = (CFG.clients?.length || 0) + 1;
+  CFG.clients.push({ label: "Client 0" + n, goal: "Fat Loss & Strength", duration: "12 Weeks", desc: "Structured coaching and nutrition tracking.", before: "", after: "" });
+  renderClients();
+};
+
+function renderContentFields() {
+  $("#c-brand").value = CFG.brand || "";
+  $("#c-tagline").value = CFG.taglineMain || "";
+  $("#c-herosub").value = CFG.heroSub || "";
+  $("#c-ab-head").value = CFG.about?.headline || "";
+  $("#c-ab-lead").value = CFG.about?.lead || "";
+  $("#c-ab-body").value = CFG.about?.body || "";
+
+  $("#pillars-editor").innerHTML = (CFG.about?.pillars || []).map((p, idx) =>
+    '<div class="item-box">' +
+      '<div class="field"><label>Pillar 0' + (idx + 1) + ' Title</label><input data-pil-field="title" data-pil-idx="' + idx + '" value="' + escAttr(p.title) + '"></div>' +
+      '<div class="field"><label>Description</label><textarea data-pil-field="text" data-pil-idx="' + idx + '">' + escHtml(p.text) + '</textarea></div>' +
+    '</div>'
+  ).join("");
+}
+
+function renderServices() {
+  $("#services-editor").innerHTML = (CFG.services || []).map((s, idx) =>
+    '<div class="item-box">' +
+      '<div class="item-head"><strong>Service ' + (idx + 1) + (s.featured ? ' (Featured)' : '') + '</strong><button type="button" class="btn danger sm" data-del-svc="' + idx + '">Delete</button></div>' +
+      '<div class="grid-2">' +
+        '<div class="field"><label>Title</label><input data-svc-field="title" data-svc-idx="' + idx + '" value="' + escAttr(s.title) + '"></div>' +
+        '<div class="field"><label>Icon Key</label><select data-svc-field="icon" data-svc-idx="' + idx + '">' +
+          ['dumbbell','nutrition','mobility','strength','target','shield','chart'].map(k => '<option value="' + k + '"' + (s.icon === k ? ' selected' : '') + '>' + k + '</option>').join("") +
+        '</select></div>' +
+      '</div>' +
+      '<div class="field"><label>Description</label><textarea data-svc-field="desc" data-svc-idx="' + idx + '">' + escHtml(s.desc) + '</textarea></div>' +
+    '</div>'
+  ).join("");
+
+  $$("[data-svc-field]").forEach(el => el.oninput = () => {
+    CFG.services[+el.dataset.svcIdx][el.dataset.svcField] = el.value;
+  });
+  $$("[data-del-svc]").forEach(btn => btn.onclick = () => {
+    CFG.services.splice(+btn.dataset.delSvc, 1);
+    renderServices();
+  });
+}
+
+$("#btn-add-service").onclick = () => {
+  CFG.services.push({ title: "New Coaching Service", desc: "Describe this service.", icon: "dumbbell" });
+  renderServices();
+};
+
+function renderContactFields() {
+  $("#c-phone-display").value = CFG.phoneDisplay || "";
+  $("#c-whatsapp").value = CFG.whatsapp || "";
+  $("#c-email").value = CFG.email || "";
+  $("#c-instagram").value = CFG.instagram || "";
+  $("#c-handle").value = CFG.handle || "";
+}
+
+function collectFieldsIntoConfig() {
+  CFG.brand = $("#c-brand").value.trim() || "FITKAMALSEN";
+  CFG.taglineMain = $("#c-tagline").value.trim();
+  CFG.heroSub = $("#c-herosub").value.trim();
+  CFG.about.headline = $("#c-ab-head").value.trim();
+  CFG.about.lead = $("#c-ab-lead").value.trim();
+  CFG.about.body = $("#c-ab-body").value.trim();
+  $$("[data-pil-field]").forEach(el => {
+    CFG.about.pillars[+el.dataset.pilIdx][el.dataset.pilField] = el.value;
+  });
+  CFG.phoneDisplay = $("#c-phone-display").value.trim();
+  CFG.whatsapp = $("#c-whatsapp").value.trim();
+  CFG.email = $("#c-email").value.trim();
+  CFG.instagram = $("#c-instagram").value.trim();
+  CFG.handle = $("#c-handle").value.trim();
+}
+
+async function saveConfigQuiet(msg = "All changes saved & live!") {
+  const res = await apiJson("/api/config", {
+    method: "PUT",
+    body: JSON.stringify({ config: CFG })
+  });
+  CFG = res.config;
+  showToast(msg);
+}
+
+$("#btn-save-all").onclick = async () => {
+  const btn = $("#btn-save-all");
+  btn.disabled = true;
+  try {
+    collectFieldsIntoConfig();
+    await saveConfigQuiet("All changes saved & live on public site!");
+  } catch (err) {
+    showToast(err.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+$("#btn-backup").onclick = () => {
+  collectFieldsIntoConfig();
+  const blob = new Blob([JSON.stringify(CFG, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "fitkamalsen-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+};
+
+function escAttr(s) { return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+function escHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+// Check existing session on load
+apiJson("/api/auth/me").then(r => {
+  if (r.authenticated) enterDashboard();
+}).catch(() => {});
+</script>
+</body>
+</html>
