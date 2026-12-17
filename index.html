@@ -246,7 +246,7 @@ body.go #nv{transform:translateY(0)}
 .svc-featured p{font-size:1.0625rem;line-height:1.6;color:var(--mu);max-width:72ch}
 
 .svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3);margin-top:var(--sp-3);align-items:stretch}
-.svc-card{background:var(--bg-card);border:1px solid var(--ln);border-radius:var(--r-md);padding:var(--sp-3);display:flex;flex-direction:column;gap:12px;height:100%;transition:transform .35s var(--ez-out),border-color .35s,box-shadow .35s}
+.svc-card{background:var(--bg-card);border:1px solid var(--ln);border-radius:var(--r-md);padding:var(--sp-3);display:flex;flex-direction:row;align-items:center;gap:16px;height:100%;transition:transform .35s var(--ez-out),border-color .35s,box-shadow .35s}
 .svc-card:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:var(--sh-card)}
 .svc-ico{width:46px;height:46px;border-radius:10px;background:rgba(232,184,109,.1);border:1px solid var(--ln-gold);color:var(--gold);display:grid;place-items:center;flex:none}
 .svc-card h3{font:700 1.125rem/1.3 'Inter',sans-serif;color:var(--tx)}
@@ -408,8 +408,17 @@ footer .ft-brand-txt{font:500 .9375rem/1.3 'Inter',sans-serif;color:var(--tx)}
   .cert-grid{grid-template-columns:1fr;gap:var(--sp-4)}
 }
 @media(max-width:768px){
-  .band{padding-block:var(--sp-8)}
-  .ab-pillars{margin-top:36px;gap:14px}
+  .hero{min-height:auto;padding-top:calc(var(--nav-h) + 20px);padding-bottom:36px}
+  .band,#about,#contact{padding-block:clamp(40px,8vw,56px)}
+  .band + .band,.band + #contact{padding-top:0}
+  .eyebrow,.ab-eyebrow{margin-bottom:10px}
+  .sec-title,#about .sec-title{margin-bottom:12px}
+  .ab-pillars{margin-top:20px;gap:14px}
+  .exp-stats{margin-top:20px;margin-bottom:20px;gap:16px}
+  .cert-grid,.tf-card,.svc-featured{margin-top:20px}
+  .cert-grid{gap:14px}
+  .cc-grid{gap:24px}
+  footer{padding-bottom:96px}
   .ab-card{padding:18px 20px;gap:8px;height:auto;border-radius:16px}
   .ab-num{top:14px;right:18px;font-size:1.85rem}
   .ab-ico{width:34px;height:34px}
@@ -427,17 +436,19 @@ footer .ft-brand-txt{font:500 .9375rem/1.3 'Inter',sans-serif;color:var(--tx)}
   .tf-controls{justify-content:center}
 }
 @media(max-width:640px){
-  #services{padding-bottom:90px}
   footer{padding-bottom:96px}
+  .hero-actions{flex-wrap:nowrap;gap:10px}
+  .hero-actions .btn{flex:1 1 0;min-width:0;padding:13px 10px;font-size:clamp(.72rem,3.1vw,.875rem);white-space:nowrap;text-align:center}
   .svc-featured{margin-top:24px;padding:14px;border-radius:16px;min-height:0;height:auto;gap:0}
   .svc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:12px}
-  .svc-card{padding:14px;border-radius:16px;min-height:0;height:auto;gap:0}
+  .svc-card{padding:12px;border-radius:16px;min-height:0;height:auto;gap:10px;align-items:center}
   .svc-card:last-child:nth-child(odd){grid-column:span 2}
-  .svc-ico{width:40px;height:40px;margin-bottom:10px}
+  .svc-ico{width:36px;height:36px;margin-bottom:0}
+  .svc-featured .svc-ico{width:40px;height:40px;margin-bottom:10px}
   .svc-ico svg{width:20px;height:20px}
   .svc-featured-tag{font-size:10px;letter-spacing:.08em;margin-bottom:6px}
-  .svc-featured h3,.svc-card h3{font-family:'Inter',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:16px;line-height:1.2;margin-bottom:6px;overflow-wrap:break-word}
-  .svc-featured h3{font-size:18px;text-transform:none}
+  .svc-featured h3,.svc-card h3{font-family:'Inter',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:14px;line-height:1.25;margin-bottom:0;overflow-wrap:break-word}
+  .svc-featured h3{font-size:18px;text-transform:none;margin-bottom:6px}
   .svc-featured p,.svc-card p{font-size:13.5px;line-height:1.48;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){
@@ -737,7 +748,7 @@ const CFG = {
   handle: "@fitkamalsen",
   role: "Certified Personal Trainer",
   taglineMain: "LET’S BUILD A STRONGER YOU",
-  heroSub: "Certified Personal Trainer specializing in strength, fat loss, mobility, and nutrition.",
+  heroSub: "K11 Certified Personal Trainer specializing in strength, fat loss, mobility, and nutrition.",
   heroStats: [
     { count: 6, suffix: "+", label: "Years Experience" },
     { count: 300, suffix: "+", label: "Clients Trained" },
@@ -746,7 +757,7 @@ const CFG = {
   about: {
     headline: "Built on Discipline, Guided by Science.",
     lead: "I am FITKAMALSEN, a <strong>Certified Personal Trainer</strong> with 6 years of coaching experience and over <strong>300 clients</strong> trained at <strong>Cultfit Gym</strong>.",
-    body: "With a <strong>Food and Nutrition Degree</strong> and specialized certifications in strength training, movement quality, and emergency response, I help everyday individuals build stronger bodies, sustainable habits, and measurable confidence.",
+    body: "Armed with a <strong>Food and Nutrition Degree</strong> and <strong>K11 APT Pro</strong> certification, I bridge the gap between <strong>hard training, smart nutrition, and pain-free movement</strong>—so every rep, meal, and week moves you closer to a stronger, more confident you.",
     pillars: [
       { title: "Training Philosophy", icon: "dumbbell", text: "Consistency and progressive overload beat shortcuts. Every session is structured to build strength, resilience, and long-term discipline." },
       { title: "Coaching Approach", icon: "clipboard", text: "Form-first execution paired with practical nutrition and daily activity tracking, so you always know what to do and why it works." },
@@ -771,12 +782,12 @@ const CFG = {
   ],
   services: [
     { title: "Personal Training", desc: "1-on-1 customized workout programming, form coaching, and consistent accountability tailored to your fitness level and schedule.", icon: "dumbbell", featured: true },
-    { title: "Nutrition Coaching", desc: "Practical, sustainable nutrition guidance backed by a Food and Nutrition Degree to support energy and body composition.", icon: "nutrition" },
-    { title: "Mobility and Flexibility", desc: "Targeted joint mobility and range-of-motion drills to help you move freely and lift with better mechanics.", icon: "mobility" },
-    { title: "Strength and Conditioning", desc: "Progressive resistance and conditioning blocks built to increase strength, stamina, and athletic capacity.", icon: "strength" },
-    { title: "Fat Loss and Much Gain", desc: "Goal-driven fat loss and lean muscle-building plans pairing structured training with smart energy balance.", icon: "target" },
-    { title: "Injury Free Stretchings", desc: "Guided warm-ups and recovery stretching routines focused on joint health, posture, and injury prevention.", icon: "shield" },
-    { title: "Food and Activity Tracking", desc: "Clear tracking of meals, steps, and training volume so progress stays measurable week after week.", icon: "chart" }
+    { title: "Nutrition Coaching", desc: "", icon: "nutrition" },
+    { title: "Mobility and Flexibility", desc: "", icon: "mobility" },
+    { title: "Strength and Conditioning", desc: "", icon: "strength" },
+    { title: "Fat Loss and Much Gain", desc: "", icon: "target" },
+    { title: "Injury Free Stretchings", desc: "", icon: "shield" },
+    { title: "Food and Activity Tracking", desc: "", icon: "chart" }
   ],
   certs: [
     { title: "K11 APT Pro", detail: "Advanced Personal Training Certification" },
@@ -980,7 +991,7 @@ $("#svc-wrap").innerHTML =
       '<article class="svc-card">' +
         '<div class="svc-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.dumbbell) + '</div>' +
         '<h3>' + s.title + '</h3>' +
-        '<p>' + s.desc + '</p>' +
+        (s.desc ? '<p>' + s.desc + '</p>' : '') +
       '</article>'
     ).join("") +
   '</div>';
@@ -1524,7 +1535,7 @@ function applyLiveConfig(live) {
           '<article class="svc-card">' +
             '<div class="svc-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.dumbbell) + '</div>' +
             '<h3>' + s.title + '</h3>' +
-            '<p>' + s.desc + '</p>' +
+            (s.desc ? '<p>' + s.desc + '</p>' : '') +
           '</article>'
         ).join("") +
       '</div>';
