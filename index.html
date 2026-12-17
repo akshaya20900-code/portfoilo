@@ -998,13 +998,24 @@ $("#svc-wrap").innerHTML =
   '</div>';
 
 // Certifications & Education
+const _defaultCerts = [
+  { title: "K11 APT Pro", detail: "Advanced Personal Training Certification" },
+  { title: "Cultfit Certified", detail: "Certified Personal Training & Conditioning" },
+  { title: "CPR, AED and First Aid Trained", detail: "Emergency Response & Gym Floor Safety" },
+  { title: "Food and Nutrition Degree", detail: "Academic Qualification in Human Nutrition" }
+];
 function prioritizeK11Cert(certs) {
-  if (!Array.isArray(certs)) return [];
-  const k11 = certs.filter(c => /k11\s*apt\s*pro/i.test(String(c?.title || "")));
-  const rest = certs.filter(c => !/k11\s*apt\s*pro/i.test(String(c?.title || "")));
-  return [...k11, ...rest];
+  if (!Array.isArray(certs) || !certs.length) return structuredClone(_defaultCerts);
+  const list = certs.slice();
+  const idx = list.findIndex(c => /k11\s*apt\s*pro/i.test(String(c?.title || "")));
+  if (idx > 0) {
+    const [k11Item] = list.splice(idx, 1);
+    list.unshift(k11Item);
+  }
+  return list;
 }
 CFG.certs = prioritizeK11Cert(CFG.certs);
+let _renderedCerts = structuredClone(CFG.certs);
 const badgeSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5L16.5 21 15 13.5"/></svg>';
 $("#cg").innerHTML = CFG.certs.map(c =>
   '<article class="cert-card" data-rv="card">' +
@@ -1352,6 +1363,22 @@ function initScrollSystem() {
     };
     window.setupServicesReveal();
 
+    // Certifications Reveal (used on initial load and if live config reorders cards)
+    window.setupCertsReveal = function () {
+      const group = $("#cg");
+      if (!group) return;
+      const cards = group.querySelectorAll('[data-rv="card"]');
+      if (!cards.length) return;
+      if (group.getBoundingClientRect().top < innerHeight * 0.9) {
+        gsap.to(cards, { y: 0, opacity: 1, duration: 0.55, stagger: 0.08, ease: "power3.out" });
+      } else {
+        gsap.to(cards, {
+          y: 0, opacity: 1, duration: 0.85, stagger: 0.1, ease: "power3.out",
+          scrollTrigger: { trigger: group, start: "top 85%", once: true }
+        });
+      }
+    };
+
     // Staggered Card Grids
     $$("[data-stagger]").forEach(group => {
       const cards = group.querySelectorAll('[data-rv="card"]');
@@ -1551,15 +1578,22 @@ function applyLiveConfig(live) {
     });
   }
 
-  // Certifications (always keep K11 APT Pro first)
-  if (Array.isArray(CFG.certs) && CFG.certs.length) {
-    CFG.certs = prioritizeK11Cert(CFG.certs);
+  // Certifications (always keep K11 APT Pro first without dropping cards or breaking reveal)
+  const nextCerts = prioritizeK11Cert(CFG.certs);
+  CFG.certs = nextCerts;
+  if (JSON.stringify(nextCerts) !== JSON.stringify(_renderedCerts)) {
+    _renderedCerts = structuredClone(nextCerts);
     $("#cg").innerHTML = CFG.certs.map(c =>
       '<article class="cert-card" data-rv="card">' +
         '<div class="cert-badge">' + badgeSvg + '</div>' +
         '<div><h3>' + c.title + '</h3><span>' + c.detail + '</span></div>' +
       '</article>'
     ).join("");
+    if (typeof window.setupCertsReveal === "function") {
+      window.setupCertsReveal();
+    } else {
+      $$("#cg [data-rv='card']").forEach(el => { el.style.opacity = "1"; el.style.transform = "none"; });
+    }
   }
 
   // Services (only re-render if services changed)
