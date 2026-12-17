@@ -1494,6 +1494,9 @@ function applyLiveConfig(live) {
   // Hero text & photos
   if (CFG.brand) { $("#lg-brand").textContent = CFG.brand; $("#nm").textContent = CFG.brand; }
   if (CFG.taglineMain) $("#rl").textContent = CFG.taglineMain;
+  if (CFG.heroSub === "Certified Personal Trainer specializing in strength, fat loss, mobility, and nutrition.") {
+    CFG.heroSub = "K11 Certified Personal Trainer specializing in strength, fat loss, mobility, and nutrition.";
+  }
   if (CFG.heroSub) $("#hero-sub").textContent = CFG.heroSub;
   setManagedImage($("#hero-img"), $(".hero-photo-frame"), Array.isArray(CFG.heroPhotos) ? CFG.heroPhotos[0] : "");
 
@@ -1507,6 +1510,9 @@ function applyLiveConfig(live) {
       else h.textContent = CFG.about.headline;
     }
     if (CFG.about.lead) $("#ab-lead").innerHTML = CFG.about.lead;
+    if (CFG.about.body === "With a <strong>Food and Nutrition Degree</strong> and specialized certifications in strength training, movement quality, and emergency response, I help everyday individuals build stronger bodies, sustainable habits, and measurable confidence.") {
+      CFG.about.body = "Armed with a <strong>Food and Nutrition Degree</strong> and <strong>K11 APT Pro</strong> certification, I bridge the gap between <strong>hard training, smart nutrition, and pain-free movement</strong>—so every rep, meal, and week moves you closer to a stronger, more confident you.";
+    }
     if (CFG.about.body) $("#ab-body").innerHTML = CFG.about.body;
     if (Array.isArray(CFG.about.pillars)) {
       const cards = $("#ab-pillars .ab-card");
