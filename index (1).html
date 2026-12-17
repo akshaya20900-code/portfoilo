@@ -124,11 +124,8 @@ body.go #nv{transform:translateY(0)}
 .hero{position:sticky;top:0;z-index:1;height:100svh;min-height:620px;display:flex;align-items:center;padding-block:var(--nav-h) var(--sp-6);background:radial-gradient(circle at 72% 40%,#1d160e 0%,var(--bg) 65%);overflow:hidden}
 .hero-media{position:absolute;right:0;top:0;bottom:0;width:min(58vw,840px);z-index:1}
 .hero-glow{position:absolute;inset:8% 6% 12% 8%;background:radial-gradient(circle at 55% 45%,rgba(232,184,109,.22),transparent 65%);pointer-events:none;z-index:0}
-.hero-photo-reveal{position:relative;width:100%;height:100%;clip-path:inset(0 0 0 100%);transform:scale(1.15);transition:clip-path 1.05s var(--ez-shutter) .2s,transform 1.15s var(--ez-shutter) .2s;z-index:1}
-.go .hero-photo-reveal{clip-path:inset(0 0 0 0);transform:scale(1)}
-.hero-photo-btn{position:relative;width:100%;height:100%;background:transparent;border:0;padding:0;cursor:pointer;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 32%),linear-gradient(0deg,transparent 0%,#000 18%);mask-image:linear-gradient(90deg,transparent 0%,#000 32%),linear-gradient(0deg,transparent 0%,#000 18%);-webkit-mask-composite:source-in;mask-composite:intersect}
-.hero-photo-btn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;transform-origin:center top;opacity:0;transform:scale(1.04);transition:opacity .6s ease,transform .65s var(--ez-out)}
-.hero-photo-btn img.active{opacity:1;transform:scale(1)}
+.hero-photo-frame{position:relative;width:100%;height:100%;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 32%),linear-gradient(0deg,transparent 0%,#000 18%);mask-image:linear-gradient(90deg,transparent 0%,#000 32%),linear-gradient(0deg,transparent 0%,#000 18%);-webkit-mask-composite:source-in;mask-composite:intersect;z-index:1}
+.hero-photo-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
 
 .hero-stage{position:relative;z-index:3;width:100%}
 .hero-copy{max-width:640px}
@@ -150,13 +147,7 @@ body.go #nv{transform:translateY(0)}
 .hero-stat strong{display:block;font:400 clamp(1.75rem,3vw,2.4rem)/1 'Bebas Neue',sans-serif;letter-spacing:.04em;color:var(--gold)}
 .hero-stat span{display:block;font-size:.8125rem;font-weight:500;color:var(--mu);letter-spacing:.04em}
 
-/* Hero Photo Controls & Scroll Cue */
-.hero-photo-ui{position:absolute;right:var(--sp-4);bottom:var(--sp-3);z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px}
-.hero-dots{display:flex;align-items:center;gap:8px}
-.hero-dots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:rgba(241,220,195,.32);cursor:pointer;transition:width .35s var(--ez-out),background .3s}
-.hero-dots button.on{width:26px;background:var(--gold)}
-.hero-hint{font:600 .75rem/1 'Inter',sans-serif;color:var(--cream);opacity:.85;transition:opacity .45s ease}
-.hero-hint.hide{opacity:0;pointer-events:none}
+/* Scroll Cue */
 
 .scroll-cue{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:4;display:inline-flex;flex-direction:column;align-items:center;gap:6px;font:600 .75rem/1 'Inter',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gd);opacity:0;transition:opacity .8s ease .7s}
 .go .scroll-cue{opacity:1}
@@ -181,15 +172,14 @@ body.go #nv{transform:translateY(0)}
 .ab-badge span{color:var(--gold);margin-right:4px}
 
 /* Right: Eyebrow, H2, Highlighted Body, 3-Stat Strip, Credential Chips */
-.ab-eyebrow{display:inline-flex;align-items:center;gap:12px;font:600 13px/1.2 'Inter',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
-.ab-eyebrow:before{content:"";width:28px;height:1px;background:var(--gold);flex:none}
+.ab-eyebrow{display:inline-flex;align-items:center;font:600 13px/1.2 'Inter',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
 #about .sec-title{font-size:clamp(2.2rem,5vw,4rem);line-height:1.05;margin-bottom:20px}
 .ab-body-txt{font-size:18px;line-height:1.7;color:rgba(255,255,255,.78);max-width:60ch}
 .ab-body-txt + .ab-body-txt{margin-top:16px}
 .ab-body-txt strong{color:var(--cream);font-weight:600}
 
 /* Below: 3 Premium Pillar Cards with Spotlight + Stroke Draw + Staggered Middle */
-.ab-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:64px;align-items:stretch}
+.ab-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:64px;align-items:start}
 .ab-card{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.04) 0%,transparent 100%);border:1px solid rgba(232,184,109,.18);border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:14px;height:100%;transition:transform .4s var(--ez-out),border-color .4s var(--ez-out),box-shadow .4s var(--ez-out)}
 .ab-card:before{content:"";position:absolute;inset:0;background:radial-gradient(280px circle at var(--x,50%) var(--y,50%),rgba(232,184,109,.14),transparent 70%);opacity:0;transition:opacity .35s ease;pointer-events:none}
 @media(hover:hover) and (pointer:fine){
@@ -212,10 +202,9 @@ body.go #nv{transform:translateY(0)}
 .stat-sub{font-size:.9375rem;color:var(--mu)}
 
 .exp-timeline{position:relative;padding-left:32px;display:grid;gap:var(--sp-3)}
-.exp-timeline-track{position:absolute;left:7px;top:16px;bottom:16px;width:2px;background:rgba(241,220,195,.12)}
+.exp-timeline-track{position:absolute;left:7px;top:0;bottom:0;width:2px;background:rgba(241,220,195,.12)}
 .exp-timeline-fill{position:absolute;inset:0;background:linear-gradient(180deg,var(--cream),var(--gold));transform-origin:top center;transform:scaleY(0)}
 .exp-card{position:relative;background:var(--bg-card);border:1px solid var(--ln);border-radius:var(--r-md);padding:var(--sp-4) var(--sp-3);transition:border-color .3s,transform .3s var(--ez-out)}
-.exp-card:before{content:"";position:absolute;left:-32px;top:34px;width:16px;height:16px;border-radius:50%;background:var(--gold);border:3px solid var(--bg);box-shadow:0 0 0 4px rgba(232,184,109,.2)}
 .exp-card:hover{border-color:var(--gold);transform:translateY(-3px)}
 .exp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .exp-org{font:400 1.85rem/1 'Bebas Neue',sans-serif;letter-spacing:.04em;color:var(--tx)}
@@ -288,14 +277,10 @@ body.go #nv{transform:translateY(0)}
 
 .cc-cards{display:grid;gap:12px}
 .cc-card{display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 18px;border-radius:14px;border:1px solid var(--gold);background:var(--bg-card);transition:transform .3s var(--ez-out),border-color .3s,box-shadow .3s,background .3s}
-.cc-card:hover{transform:translateY(-3px);background:var(--gold);border-color:var(--gold);box-shadow:var(--sh-glow)}
+.cc-card:hover{transform:translateY(-3px);background:linear-gradient(135deg,var(--cream),var(--gold));border-color:var(--gold);box-shadow:var(--sh-glow)}
 .cc-card:hover .cc-card-ico{background:rgba(18,16,13,.14);border-color:rgba(18,16,13,.22);color:#12100d}
 .cc-card:hover .cc-card-lbl{color:rgba(18,16,13,.75)}
 .cc-card:hover .cc-card-val,.cc-card:hover .cc-card-arr{color:#12100d}
-.cc-card.primary{background:rgba(232,184,109,.1);border-color:var(--gold);min-height:76px}
-.cc-card.primary .cc-card-ico{background:rgba(232,184,109,.18);border-color:var(--gold);color:var(--gold)}
-.cc-card.primary:hover{background:var(--gold);border-color:var(--gold);box-shadow:var(--sh-glow)}
-.cc-card.primary:hover .cc-card-ico{background:rgba(18,16,13,.14);border-color:rgba(18,16,13,.22);color:#12100d}
 .cc-card-ico{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:rgba(232,184,109,.12);border:1px solid var(--ln-gold);color:var(--gold);flex:none;transition:transform .3s var(--ez-out)}
 .cc-card:hover .cc-card-ico{transform:scale(1.08)}
 .cc-card-ico svg{width:20px;height:20px;fill:currentColor}
@@ -317,7 +302,7 @@ form{display:grid;gap:22px}
 .field-wrap:focus-within label{color:var(--cream)}
 .field-input-box{position:relative}
 .field-wrap input,.field-wrap select,.field-wrap textarea{width:100%;background:rgba(255,255,255,.03);border:0;border-bottom:1px solid var(--ln);border-radius:6px 6px 0 0;color:var(--tx);padding:14px;font:400 1rem/1.5 'Inter',sans-serif;transition:background .25s,border-color .25s}
-.field-wrap select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8b86d' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;padding-right:36px}
+.field-wrap select{cursor:pointer}
 .field-wrap select option{background:#14120f;color:var(--tx)}
 .field-wrap textarea{resize:none;min-height:140px}
 .field-wrap input::placeholder,.field-wrap textarea::placeholder{color:rgba(246,243,238,.58)}
@@ -345,7 +330,7 @@ form{display:grid;gap:22px}
 /* FOOTER — 2 Clean Rows + Fixed Back-to-Top after 600px */
 footer{position:relative;z-index:2;background:#070706;padding-block:36px 28px}
 .ft-row-1{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid rgba(241,220,195,.1)}
-footer .lg{flex-wrap:wrap;min-width:0}
+footer .lg{flex:1 1 auto;flex-wrap:wrap;min-width:0}
 footer .ft-brand-txt{font:500 .9375rem/1.3 'Inter',sans-serif;color:var(--tx)}
 .ft-nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .ft-nav a{font:500 .875rem/1 'Inter',sans-serif;color:var(--mu);transition:color .25s}
@@ -364,17 +349,15 @@ footer .ft-brand-txt{font:500 .9375rem/1.3 'Inter',sans-serif;color:var(--tx)}
 /* MOBILE STICKY CTA BAR */
 #mobile-cta-bar{display:none}
 @media(max-width:860px){
-  #mobile-cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:95;display:grid;grid-template-columns:1.35fr 1fr;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(8,8,8,.94);backdrop-filter:blur(14px);border-top:1px solid var(--ln-gold);transform:translateY(100%);transition:transform .35s var(--ez-out)}
+  #mobile-cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:95;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(8,8,8,.94);backdrop-filter:blur(14px);border-top:1px solid var(--ln-gold);transform:translateY(100%);transition:transform .35s var(--ez-out)}
   #mobile-cta-bar.on{transform:translateY(0)}
-  #mobile-cta-bar a{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:var(--r-pill);font:700 .9375rem/1 'Inter',sans-serif}
-  #mobile-cta-bar .m-wa{background:linear-gradient(135deg,var(--cream),var(--gold));color:#12100d}
-  #mobile-cta-bar .m-call{border:1px solid var(--ln-gold);color:var(--cream);background:rgba(255,255,255,.03)}
+  #mobile-cta-bar a{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:var(--r-pill);font:700 .9375rem/1 'Inter',sans-serif;background:var(--bg-card);border:1px solid var(--gold);color:var(--cream);transition:background .3s var(--ez-out),color .3s var(--ez-out),border-color .3s,transform .3s var(--ez-out)}
+  #mobile-cta-bar a:hover,#mobile-cta-bar a:active{background:linear-gradient(135deg,var(--cream),var(--gold));color:#12100d;border-color:var(--gold)}
   #up{bottom:82px;right:16px}
 }
 
 /* GSAP Reveal Initial States (Hidden only when JS active & not reduced-motion) */
-.js-anim [data-rv="fade"],.js-anim [data-rv="card"],.js-anim [data-rv="ab-fade"],.js-anim [data-rv="ab-card"],.js-anim [data-rv="cc-card"],.js-anim [data-rv="cc-form"]{opacity:0;transform:translateY(30px)}
-.js-anim [data-rv="ab-card"]{transform:translateY(60px)}
+.js-anim [data-rv="fade"],.js-anim [data-rv="card"],.js-anim [data-rv="ab-fade"],.js-anim [data-rv="cc-card"],.js-anim [data-rv="cc-form"]{opacity:0;transform:translateY(30px)}
 .js-anim [data-rv="img"]{clip-path:inset(0 0 100% 0)}
 .js-anim [data-rv="ab-img"]{clip-path:inset(100% 0 0 0)}
 .js-anim [data-rv="img"] img,.js-anim [data-rv="ab-img"] img{transform:scale(1.15)}
@@ -393,8 +376,7 @@ footer .ft-brand-txt{font:500 .9375rem/1.3 'Inter',sans-serif;color:var(--tx)}
 @media(max-width:860px){
   .hero{position:relative;height:auto;min-height:100svh;align-items:flex-end;padding-top:calc(var(--nav-h) + 40px);padding-bottom:64px}
   .hero-media{width:100%;opacity:.55}
-  .hero-photo-btn{-webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 32%,rgba(0,0,0,.6) 75%,transparent 100%);mask-image:linear-gradient(0deg,transparent 0%,#000 32%,rgba(0,0,0,.6) 75%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
-  .hero-photo-ui{right:24px;bottom:20px}
+  .hero-photo-frame{-webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 32%,rgba(0,0,0,.6) 75%,transparent 100%);mask-image:linear-gradient(0deg,transparent 0%,#000 32%,rgba(0,0,0,.6) 75%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
   .scroll-cue{display:none}
   .curtain-sheet{border-top-left-radius:28px;border-top-right-radius:28px}
   .cc-grid{grid-template-columns:minmax(0,1fr);gap:32px}
@@ -403,6 +385,13 @@ footer .ft-brand-txt{font:500 .9375rem/1.3 'Inter',sans-serif;color:var(--tx)}
 }
 @media(max-width:768px){
   .band{padding-block:var(--sp-8)}
+  .ab-pillars{margin-top:36px;gap:14px}
+  .ab-card{padding:18px 20px;gap:8px;height:auto;border-radius:16px}
+  .ab-num{top:14px;right:18px;font-size:1.85rem}
+  .ab-ico{width:34px;height:34px}
+  .ab-ico svg{width:22px;height:22px}
+  .ab-card h3{font-size:1.0625rem;line-height:1.25}
+  .ab-card p{font-size:.9375rem;line-height:1.5}
   .hero h1{font-size:clamp(3.5rem,14vw,4.8rem)}
   .hero-stats{gap:var(--sp-3)}
   .exp-stats,.svc-grid,.tf-meta,.form-row-2{grid-template-columns:1fr}
@@ -413,15 +402,28 @@ footer .ft-brand-txt{font:500 .9375rem/1.3 'Inter',sans-serif;color:var(--tx)}
   .tf-card{padding:20px}
   .tf-controls{justify-content:center}
 }
+@media(max-width:640px){
+  #services{padding-bottom:90px}
+  footer{padding-bottom:96px}
+  .svc-featured{margin-top:24px;padding:14px;border-radius:16px;min-height:0;height:auto;gap:0}
+  .svc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:12px}
+  .svc-card{padding:14px;border-radius:16px;min-height:0;height:auto;gap:0}
+  .svc-card:last-child:nth-child(odd){grid-column:span 2}
+  .svc-ico{width:40px;height:40px;margin-bottom:10px}
+  .svc-ico svg{width:20px;height:20px}
+  .svc-featured-tag{font-size:10px;letter-spacing:.08em;margin-bottom:6px}
+  .svc-featured h3,.svc-card h3{font-size:16px;line-height:1.15;margin-bottom:6px;overflow-wrap:break-word}
+  .svc-featured p,.svc-card p{font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+}
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto!important}
   #ld{transition:opacity .35s ease}
   #ld.open{opacity:0}
   #ld.open .ld-top,#ld.open .ld-bot{transform:none}
   .ld-char{opacity:1;transform:none;filter:none}
-  #nv,.hero-line,.hero h1 .h1-inner,.hero-photo-reveal,.scroll-cue{opacity:1;transform:none;clip-path:none}
+  #nv,.hero-line,.hero h1 .h1-inner,.scroll-cue{opacity:1;transform:none;clip-path:none}
   .hero{position:relative}
-  .js-anim [data-rv="fade"],.js-anim [data-rv="card"],.js-anim [data-rv="ab-fade"],.js-anim [data-rv="ab-card"],.js-anim [data-rv="cc-card"],.js-anim [data-rv="cc-form"],.js-anim [data-rv="img"],.js-anim [data-rv="ab-img"],.js-anim [data-rv="img"] img,.js-anim [data-rv="ab-img"] img,.js-anim .line-mask-inner{opacity:1;transform:none;clip-path:none}
+  .js-anim [data-rv="fade"],.js-anim [data-rv="card"],.js-anim [data-rv="ab-fade"],.js-anim [data-rv="cc-card"],.js-anim [data-rv="cc-form"],.js-anim [data-rv="img"],.js-anim [data-rv="ab-img"],.js-anim [data-rv="img"] img,.js-anim [data-rv="ab-img"] img,.js-anim .line-mask-inner{opacity:1;transform:none;clip-path:none}
 }
 </style>
 </head>
@@ -467,15 +469,8 @@ footer .ft-brand-txt{font:500 .9375rem/1.3 'Inter',sans-serif;color:var(--tx)}
 <section id="home" class="hero">
   <div class="hero-media">
     <div class="hero-glow" aria-hidden="true"></div>
-    <div class="hero-photo-reveal">
-      <button type="button" class="hero-photo-btn" id="hero-photo-btn" aria-label="Change trainer photo (1 of 4)">
-        <img id="hero-img-a" class="active" width="840" height="1050" alt="FITKAMALSEN Certified Personal Trainer">
-        <img id="hero-img-b" width="840" height="1050" alt="FITKAMALSEN Certified Personal Trainer">
-      </button>
-    </div>
-    <div class="hero-photo-ui">
-      <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Choose hero photo"></div>
-      <span class="hero-hint" id="hero-hint">Tap to see more</span>
+    <div class="hero-photo-frame">
+      <img id="hero-img" width="840" height="1050" alt="FITKAMALSEN Certified Personal Trainer">
     </div>
   </div>
 
@@ -486,7 +481,7 @@ footer .ft-brand-txt{font:500 .9375rem/1.3 'Inter',sans-serif;color:var(--tx)}
       <p class="hero-sub hero-line d4" id="hero-sub"></p>
       <div class="hero-actions hero-line d5">
         <a class="btn magnetic" href="#contact">Start Your Transformation</a>
-        <a class="btn o magnetic" href="#about">Explore My Journey</a>
+        <a class="btn magnetic" href="#about">Explore My Journey</a>
       </div>
       <div class="hero-stats hero-line d5" id="hero-stats"></div>
     </div>
@@ -725,7 +720,7 @@ const CFG = {
   ],
   about: {
     headline: "Built on Discipline, Guided by Science.",
-    lead: "I am FITKAMALSEN, a <strong>Certified Personal Trainer</strong> with 6 years of coaching experience and over <strong>300 clients</strong> trained across <strong>Cultfit Gym</strong> and <strong>Power Gym</strong>.",
+    lead: "I am FITKAMALSEN, a <strong>Certified Personal Trainer</strong> with 6 years of coaching experience and over <strong>300 clients</strong> trained at <strong>Cultfit Gym</strong>.",
     body: "With a <strong>Food and Nutrition Degree</strong> and specialized certifications in strength training, movement quality, and emergency response, I help everyday individuals build stronger bodies, sustainable habits, and measurable confidence.",
     pillars: [
       { title: "Training Philosophy", icon: "dumbbell", text: "Consistency and progressive overload beat shortcuts. Every session is structured to build strength, resilience, and long-term discipline." },
@@ -740,22 +735,12 @@ const CFG = {
   exp: [
     {
       org: "Cultfit Gym",
-      duration: "3 Years",
+      duration: "6 Years",
       role: "Certified Personal Trainer",
       points: [
         "Delivered structured strength, conditioning, and mobility sessions.",
         "Focused on correct exercise techniques, movement quality, and progressive training.",
         "Guided members towards sustainable fitness routines and consistent performance."
-      ]
-    },
-    {
-      org: "Power Gym",
-      duration: "3 Years",
-      role: "Certified Personal Trainer",
-      points: [
-        "Developed personalised workout programs based on individual fitness goals.",
-        "Combined resistance training with practical nutrition guidance.",
-        "Emphasised posture, flexibility, recovery, and progressive overload."
       ]
     }
   ],
@@ -976,57 +961,9 @@ $("#ft-em").href = emHref;
 $("#m-wa").href = waPrefill;
 $("#m-call").href = callHref;
 
-// Hero 4-Photo Click/Tap Switcher
-const heroBtn = $("#hero-photo-btn");
-const heroImgA = $("#hero-img-a"), heroImgB = $("#hero-img-b");
-const heroDotsEl = $("#hero-dots"), heroHintEl = $("#hero-hint");
-let heroSlides = CFG.useLocalAssets ? [...CFG.heroPhotos] : [IMG.hero, IMG.about, IMG.hero, IMG.about];
-let heroIdx = 0, activeImgEl = heroImgA, bufferImgEl = heroImgB, hinted = false;
-
-function buildHeroUI() {
-  const total = heroSlides.length;
-  heroDotsEl.innerHTML = heroSlides.map((_, i) =>
-    '<button type="button" class="' + (i === 0 ? "on" : "") + '" aria-label="Show photo ' + (i + 1) + ' of ' + total + '" aria-selected="' + (i === 0) + '"></button>'
-  ).join("");
-  [...heroDotsEl.children].forEach((dot, i) => dot.addEventListener("click", () => showHeroSlide(i)));
-  heroBtn.setAttribute("aria-label", "Change trainer photo (1 of " + total + ")");
-}
-
-function showHeroSlide(nextIdx) {
-  if (heroSlides.length <= 1) return;
-  const targetIdx = (nextIdx + heroSlides.length) % heroSlides.length;
-  if (targetIdx === heroIdx) return;
-  heroIdx = targetIdx;
-  bufferImgEl.src = heroSlides[heroIdx];
-  requestAnimationFrame(() => {
-    bufferImgEl.classList.add("active");
-    activeImgEl.classList.remove("active");
-    const tmp = activeImgEl; activeImgEl = bufferImgEl; bufferImgEl = tmp;
-  });
-  heroBtn.setAttribute("aria-label", "Change trainer photo (" + (heroIdx + 1) + " of " + heroSlides.length + ")");
-  [...heroDotsEl.children].forEach((d, j) => {
-    const on = j === heroIdx;
-    d.classList.toggle("on", on);
-    d.setAttribute("aria-selected", String(on));
-  });
-  if (!hinted) { hinted = true; heroHintEl.classList.add("hide"); }
-}
-
-if (CFG.useLocalAssets) {
-  Promise.all(CFG.heroPhotos.map(src => new Promise(res => {
-    const im = new Image(); im.onload = () => res(src); im.onerror = () => res(null); im.src = src;
-  }))).then(loaded => {
-    const valid = loaded.filter(Boolean);
-    heroSlides = valid.length ? valid : [IMG.hero];
-    activeImgEl.src = heroSlides[0];
-    buildHeroUI();
-  });
-} else {
-  heroSlides.forEach(src => { const im = new Image(); im.src = src; });
-  activeImgEl.src = heroSlides[0];
-  buildHeroUI();
-}
-heroBtn.addEventListener("click", () => showHeroSlide(heroIdx + 1));
+// Single Fixed Hero Photo (no slider/carousel)
+$("#hero-img").src = (CFG.useLocalAssets && CFG.heroPhotos && CFG.heroPhotos[0]) ? CFG.heroPhotos[0] : IMG.hero;
+$("#hero-img").onerror = () => { $("#hero-img").src = IMG.hero; };
 
 // Transformations Drag Slider
 let currentClient = 0, sliderPct = 50, dragging = false;
@@ -1345,47 +1282,31 @@ function initScrollSystem() {
 
     const abCards = $$('[data-rv="ab-card"]');
     if (abCards.length) {
-      // Prepare SVG stroke-dashoffset per card for orderly icon draw
-      const cardPaths = abCards.map(c => {
-        const paths = [...c.querySelectorAll(".ab-ico svg path, .ab-ico svg circle, .ab-ico svg rect")];
-        paths.forEach(p => {
-          const len = p.getTotalLength ? p.getTotalLength() : 60;
-          p.style.strokeDasharray = len;
-          p.style.strokeDashoffset = len;
-        });
-        return paths;
-      });
+      const allPaths = [];
+      abCards.forEach(c => c.querySelectorAll(".ab-ico svg path, .ab-ico svg circle, .ab-ico svg rect").forEach(p => {
+        const len = p.getTotalLength ? p.getTotalLength() : 60;
+        p.style.strokeDasharray = len;
+        p.style.strokeDashoffset = len;
+        allPaths.push(p);
+      }));
 
-      ScrollTrigger.matchMedia({
-        "(min-width: 1025px)": function () {
-          // Display 01 -> 02 -> 03 one by one slowly as the user scrolls
-          const tl = gsap.timeline({
-            scrollTrigger: { trigger: "#ab-pillars", start: "top 88%", end: "top 34%", scrub: 1.2 }
-          });
-          abCards.forEach((card, i) => {
-            tl.to(card, { y: 0, opacity: 1, duration: 1, ease: "power3.out" }, i * 0.9);
-            if (cardPaths[i].length) {
-              tl.to(cardPaths[i], { strokeDashoffset: 0, duration: 0.9, ease: "power2.out" }, i * 0.9 + 0.25);
+      gsap.set(abCards, { opacity: 0, y: 40 });
+      gsap.to(abCards, {
+        opacity: 1,
+        y: 0,
+        duration: 0.6,
+        stagger: 0.25,
+        ease: "power3.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: "#ab-pillars",
+          start: "top 85%",
+          once: true,
+          onEnter: () => {
+            if (allPaths.length) {
+              gsap.to(allPaths, { strokeDashoffset: 0, duration: 0.7, delay: 0.15, stagger: 0.05, ease: "power2.out" });
             }
-          });
-        },
-        "(max-width: 1024px)": function () {
-          // Stacked on mobile: reveal each card one by one as it scrolls into view
-          abCards.forEach((card, i) => {
-            gsap.to(card, {
-              y: 0, opacity: 1, duration: 1.1, ease: "power3.out",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 88%",
-                once: true,
-                onEnter: () => {
-                  if (cardPaths[i].length) {
-                    gsap.to(cardPaths[i], { strokeDashoffset: 0, duration: 0.9, delay: 0.2, ease: "power2.out" });
-                  }
-                }
-              }
-            });
-          });
+          }
         }
       });
     }
