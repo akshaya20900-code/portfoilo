@@ -412,8 +412,9 @@ footer .ft-brand-txt{font:500 .9375rem/1.3 'Inter',sans-serif;color:var(--tx)}
   .svc-ico{width:40px;height:40px;margin-bottom:10px}
   .svc-ico svg{width:20px;height:20px}
   .svc-featured-tag{font-size:10px;letter-spacing:.08em;margin-bottom:6px}
-  .svc-featured h3,.svc-card h3{font-size:16px;line-height:1.15;margin-bottom:6px;overflow-wrap:break-word}
-  .svc-featured p,.svc-card p{font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+  .svc-featured h3,.svc-card h3{font-family:'Inter',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:16px;line-height:1.2;margin-bottom:6px;overflow-wrap:break-word}
+  .svc-featured h3{font-size:18px;text-transform:none}
+  .svc-featured p,.svc-card p{font-size:13.5px;line-height:1.48;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto!important}
@@ -893,13 +894,13 @@ $("#tlx").innerHTML = CFG.exp.map(e =>
 const featSvc = CFG.services.find(s => s.featured) || CFG.services[0];
 const gridSvcs = CFG.services.filter(s => s !== featSvc);
 $("#svc-wrap").innerHTML =
-  '<article class="svc-featured" data-rv="fade">' +
+  '<article class="svc-featured">' +
     '<div class="svc-ico" aria-hidden="true">' + (ICONS[featSvc.icon] || ICONS.dumbbell) + '</div>' +
     '<div><span class="svc-featured-tag">Core Coaching Service</span><h3>' + featSvc.title + '</h3><p>' + featSvc.desc + '</p></div>' +
   '</article>' +
-  '<div class="svc-grid" data-stagger>' +
+  '<div class="svc-grid">' +
     gridSvcs.map(s =>
-      '<article class="svc-card" data-rv="card">' +
+      '<article class="svc-card">' +
         '<div class="svc-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.dumbbell) + '</div>' +
         '<h3>' + s.title + '</h3>' +
         '<p>' + s.desc + '</p>' +
@@ -1232,6 +1233,16 @@ function initScrollSystem() {
         });
       }
     });
+
+    // Services One-by-One Staggered Reveal
+    const svcCards = $$("#svc-wrap .svc-featured, #svc-wrap .svc-card");
+    if (svcCards.length) {
+      gsap.set(svcCards, { opacity: 0, y: 32 });
+      gsap.to(svcCards, {
+        opacity: 1, y: 0, duration: 0.6, stagger: 0.18, ease: "power3.out", clearProps: "transform",
+        scrollTrigger: { trigger: "#svc-wrap", start: "top 85%", once: true }
+      });
+    }
 
     // Staggered Card Grids
     $$("[data-stagger]").forEach(group => {

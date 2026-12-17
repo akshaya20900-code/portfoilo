@@ -104,6 +104,9 @@ header.top{border-bottom:1px solid var(--ln-gold);background:rgba(12,11,9,.92);b
 .toast{position:fixed;right:20px;bottom:20px;z-index:200;padding:12px 18px;border-radius:10px;background:#191612;border:1px solid var(--gold);color:var(--cream);font-size:13px;box-shadow:0 16px 40px rgba(0,0,0,.6);display:none}
 .toast.on{display:block}
 .err-txt{color:var(--err);font-size:13px;margin-top:8px}
+.up-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:300;background:rgba(255,255,255,.08);display:none}
+.up-progress.on{display:block}
+.up-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cream),var(--gold));transition:width .15s linear}
 
 @media(max-width:860px){
   .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
@@ -111,6 +114,8 @@ header.top{border-bottom:1px solid var(--ln-gold);background:rgba(12,11,9,.92);b
 </style>
 </head>
 <body>
+
+<div class="up-progress" id="up-progress" aria-hidden="true"><div class="up-progress-fill" id="up-progress-fill"></div></div>
 
 <header class="top">
   <div class="top-in">
@@ -167,14 +172,20 @@ header.top{border-bottom:1px solid var(--ln-gold);background:rgba(12,11,9,.92);b
     <div class="panel on" id="tab-analytics">
       <div class="card">
         <h2>Visitor Analytics</h2>
-        <p class="card-sub" id="analytics-note">Counts each anonymous browser once per day.</p>
-        <div class="grid-3">
-          <div class="stat-box"><strong id="stat-today">0</strong><span>Today's Visitors</span></div>
-          <div class="stat-box"><strong id="stat-yesterday">0</strong><span>Yesterday's Visitors</span></div>
-          <div class="stat-box"><strong id="stat-total">0</strong><span>Total Visitors Overall</span></div>
+        <p class="card-sub" id="analytics-note">Timezone: Asia/Kolkata. Uses anonymous persistent cookie ID; admin visits and bots are excluded.</p>
+        <div class="grid-4" style="margin-bottom:14px">
+          <div class="stat-box"><strong id="stat-pv-total">0</strong><span>Total Page Views</span></div>
+          <div class="stat-box"><strong id="stat-uv-total">0</strong><span>Total Unique Visitors</span></div>
+          <div class="stat-box"><strong id="stat-new">0</strong><span>New Visitors</span></div>
+          <div class="stat-box"><strong id="stat-ret">0</strong><span>Returning Visitors</span></div>
+          <div class="stat-box"><strong id="stat-today">0</strong><span>Today's Unique Visitors</span></div>
+          <div class="stat-box"><strong id="stat-yesterday">0</strong><span>Yesterday's Unique Visitors</span></div>
+          <div class="stat-box"><strong id="stat-month">0</strong><span>This Month's Unique Visitors</span></div>
+          <div class="stat-box"><strong id="stat-total">0</strong><span>Total Visitors</span></div>
         </div>
+        <p class="card-sub" style="margin-bottom:10px">Note: Browser-based tracking cannot identify the same person across different devices or cleared/incognito cookies.</p>
         <table class="history-table">
-          <thead><tr><th>Date</th><th>Visitors</th><th>Trend</th></tr></thead>
+          <thead><tr><th>Date (IST)</th><th>Page Views</th><th>Unique</th><th>New</th><th>Returning</th><th>Trend</th></tr></thead>
           <tbody id="analytics-rows"></tbody>
         </table>
       </div>
@@ -209,7 +220,10 @@ header.top{border-bottom:1px solid var(--ln-gold);background:rgba(12,11,9,.92);b
             <h2>Client Transformations</h2>
             <p class="card-sub" style="margin-bottom:0">Upload Before &amp; After photos and edit client details. Remember to click "Save All Changes" at the top.</p>
           </div>
-          <button type="button" class="btn o sm" id="btn-add-client">+ Add Client</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn o sm" id="btn-add-client">+ Add New Client</button>
+            <button type="button" class="btn sm" id="btn-save-clients">Save Clients</button>
+          </div>
         </div>
         <div id="clients-list"></div>
       </div>
@@ -243,7 +257,7 @@ header.top{border-bottom:1px solid var(--ln-gold);background:rgba(12,11,9,.92);b
     <div class="panel" id="tab-contact">
       <div class="card">
         <h2>Contact Details</h2>
-        <p class="card-sub">Updating these changes the WhatsApp, Call Now, Instagram, and Email buttons—and updates the recipient email for Resend enquiries.</p>
+        <p class="card-sub">Updating these changes the WhatsApp, Call Now, Instagram, and Email buttons on the live website immediately after saving.</p>
         <div class="grid-2">
           <div class="field"><label>Phone Display Number</label><input id="c-phone-display"></div>
           <div class="field"><label>WhatsApp Digits (with country code, no +)</label><input id="c-whatsapp"></div>
@@ -309,14 +323,61 @@ async function apiJson(url, opts = {}) {
   return data;
 }
 
+function setUploadProgress(pct) {
+  const bar = $("#up-progress"), fill = $("#up-progress-fill");
+  if (pct === null) {
+    bar.classList.remove("on");
+    fill.style.width = "0%";
+    return;
+  }
+  bar.classList.add("on");
+  fill.style.width = Math.max(5, Math.min(100, pct)) + "%";
+}
+
 async function uploadPhoto(file, folder) {
-  showToast("Compressing & uploading image...");
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowed.includes(file.type)) {
+    throw new Error("Unsupported file type. Please choose a JPG, PNG, or WebP image.");
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error("File is too large (max 15 MB before compression).");
+  }
+
+  setUploadProgress(15);
+  showToast("Compressing image...");
   const dataUrl = await compressImage(file);
-  const res = await apiJson("/api/upload", {
-    method: "POST",
-    body: JSON.stringify({ dataUrl, filename: file.name, folder })
+  if (dataUrl.length > 5.2 * 1024 * 1024) {
+    setUploadProgress(null);
+    throw new Error("Compressed image is still too large. Please use a smaller photo.");
+  }
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload");
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) {
+        const pct = 20 + Math.round((e.loaded / e.total) * 75);
+        setUploadProgress(pct);
+      }
+    };
+    xhr.onload = () => {
+      setUploadProgress(null);
+      let data = {};
+      try { data = JSON.parse(xhr.responseText || "{}"); } catch {}
+      if (xhr.status >= 200 && xhr.status < 300 && data.url) {
+        resolve(data.url);
+      } else {
+        reject(new Error(data.error || "Upload failed (" + xhr.status + ")"));
+      }
+    };
+    xhr.onerror = () => {
+      setUploadProgress(null);
+      reject(new Error("Network error while uploading image."));
+    };
+    showToast("Uploading to Vercel Blob...");
+    xhr.send(JSON.stringify({ dataUrl, filename: file.name, folder }));
   });
-  return res.url;
 }
 
 async function deletePhotoUrl(url) {
@@ -377,32 +438,38 @@ async function loadHealth() {
   try {
     const h = await apiJson("/api/health");
     const i = h.integrations || {};
-    const mk = (label, ok, note) =>
-      '<span class="pill"><span class="dot ' + (ok ? 'ok' : '') + '"></span>' + label + ': ' + (ok ? 'Connected' : note) + '</span>';
+    const pill = (label, ok, text) =>
+      '<span class="pill"><span class="dot ' + (ok ? 'ok' : '') + '"></span>' + label + ': ' + text + '</span>';
     $("#status-bar").innerHTML =
-      mk("Auth", i.auth, "Set env vars") +
-      mk("Vercel Blob", i.blob, "Local/Default mode") +
-      mk("Upstash Redis", i.redis, "Pending env vars") +
-      mk("Resend Email", i.resend, "Pending RESEND_API_KEY");
+      pill("Auth", i.auth?.connected, i.auth?.connected ? "Connected" : "Not Configured") +
+      pill("Vercel Blob", i.blob?.connected, i.blob?.connected ? "Connected" : "Not Configured") +
+      pill("Upstash Redis", i.redis?.connected, i.redis?.connected ? "Connected" : "Not Configured") +
+      '<span class="pill"><span class="dot ok"></span>Resend Email: Not Required</span>';
   } catch {}
 }
 
 async function loadAnalytics() {
   try {
     const a = await apiJson("/api/analytics?days=14");
-    $("#stat-today").textContent = a.today ?? 0;
-    $("#stat-yesterday").textContent = a.yesterday ?? 0;
-    $("#stat-total").textContent = a.total ?? 0;
+    $("#stat-pv-total").textContent = a.totalPageViews ?? 0;
+    $("#stat-uv-total").textContent = a.totalUniqueVisitors ?? 0;
+    $("#stat-new").textContent = a.newVisitors ?? 0;
+    $("#stat-ret").textContent = a.returningVisitors ?? 0;
+    $("#stat-today").textContent = a.todayUniqueVisitors ?? 0;
+    $("#stat-yesterday").textContent = a.yesterdayUniqueVisitors ?? 0;
+    $("#stat-month").textContent = a.thisMonthUniqueVisitors ?? 0;
+    $("#stat-total").textContent = a.totalVisitors ?? 0;
+
     if (!a.configured) {
       $("#analytics-note").textContent = a.mode === "local-dev"
-        ? "Running in local dev mode. Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN on Vercel for production."
-        : "Upstash Redis is not configured yet. Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Vercel to track live visitors.";
+        ? "Local dev mode (Asia/Kolkata). Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN on Vercel for production."
+        : "Upstash Redis is Not Configured. Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Vercel Environment Variables.";
     } else {
-      $("#analytics-note").textContent = "Live Upstash Redis counters (each anonymous browser counted once per day).";
+      $("#analytics-note").textContent = "Live Upstash Redis analytics (Timezone: Asia/Kolkata; admin & bots excluded).";
     }
-    const maxVal = Math.max(1, ...(a.history || []).map(r => r.visitors));
+    const maxVal = Math.max(1, ...(a.history || []).map(r => r.pageViews || r.uniqueVisitors || 0));
     $("#analytics-rows").innerHTML = (a.history || []).map(r =>
-      '<tr><td>' + r.date + '</td><td><strong>' + r.visitors + '</strong></td><td><div class="bar-bg"><div class="bar-fill" style="width:' + Math.round((r.visitors / maxVal) * 100) + '%"></div></div></td></tr>'
+      '<tr><td>' + r.date + '</td><td>' + r.pageViews + '</td><td><strong>' + r.uniqueVisitors + '</strong></td><td>' + r.newVisitors + '</td><td>' + r.returningVisitors + '</td><td><div class="bar-bg"><div class="bar-fill" style="width:' + Math.round(((r.pageViews || 0) / maxVal) * 100) + '%"></div></div></td></tr>'
     ).join("");
   } catch (err) {
     $("#analytics-note").textContent = "Analytics error: " + err.message;
@@ -444,7 +511,7 @@ function renderHeroPhotos() {
       const newUrl = await uploadPhoto(f, "hero");
       CFG.heroPhotos[idx] = newUrl;
       await deletePhotoUrl(oldUrl);
-      await saveConfigQuiet("Hero photo replaced & published!");
+      await patchConfigQuiet({ heroPhotos: CFG.heroPhotos }, "Hero photo replaced & published!");
       renderHeroPhotos();
     } catch (err) { showToast(err.message, true); }
   });
@@ -454,7 +521,7 @@ function renderHeroPhotos() {
     try {
       const oldUrl = CFG.heroPhotos.splice(idx, 1)[0];
       await deletePhotoUrl(oldUrl);
-      await saveConfigQuiet("Hero photo deleted!");
+      await patchConfigQuiet({ heroPhotos: CFG.heroPhotos }, "Hero photo deleted!");
       renderHeroPhotos();
     } catch (err) { showToast(err.message, true); }
   });
@@ -466,7 +533,7 @@ $("#add-hero-file").onchange = async e => {
     const url = await uploadPhoto(f, "hero");
     if (!Array.isArray(CFG.heroPhotos)) CFG.heroPhotos = [];
     CFG.heroPhotos.push(url);
-    await saveConfigQuiet("Hero photo uploaded & live!");
+    await patchConfigQuiet({ heroPhotos: CFG.heroPhotos }, "Hero photo uploaded & live!");
     renderHeroPhotos();
   } catch (err) { showToast(err.message, true); }
   e.target.value = "";
@@ -489,7 +556,7 @@ function renderAboutPhoto() {
       const old = CFG.aboutPhoto;
       CFG.aboutPhoto = await uploadPhoto(f, "about");
       await deletePhotoUrl(old);
-      await saveConfigQuiet("About photo updated & live!");
+      await patchConfigQuiet({ aboutPhoto: CFG.aboutPhoto }, "About photo updated & live!");
       renderAboutPhoto();
     } catch (err) { showToast(err.message, true); }
   };
@@ -499,7 +566,7 @@ function renderAboutPhoto() {
       try {
         await deletePhotoUrl(CFG.aboutPhoto);
         CFG.aboutPhoto = "";
-        await saveConfigQuiet("About photo reset!");
+        await patchConfigQuiet({ aboutPhoto: CFG.aboutPhoto }, "About photo reset!");
         renderAboutPhoto();
       } catch (err) { showToast(err.message, true); }
     };
@@ -541,7 +608,7 @@ function renderClients() {
     const removed = CFG.clients.splice(idx, 1)[0];
     await deletePhotoUrl(removed?.before);
     await deletePhotoUrl(removed?.after);
-    await saveConfigQuiet("Client removed!");
+    await patchConfigQuiet({ clients: CFG.clients }, "Client removed!");
     renderClients();
   });
 
@@ -552,7 +619,7 @@ function renderClients() {
       const old = CFG.clients[idx][side];
       CFG.clients[idx][side] = await uploadPhoto(f, "transformations");
       await deletePhotoUrl(old);
-      await saveConfigQuiet("Client " + side + " photo uploaded!");
+      await patchConfigQuiet({ clients: CFG.clients }, "Client " + side + " photo uploaded!");
       renderClients();
     } catch (err) { showToast(err.message, true); }
   });
@@ -562,16 +629,37 @@ function renderClients() {
     try {
       await deletePhotoUrl(CFG.clients[idx][side]);
       CFG.clients[idx][side] = "";
-      await saveConfigQuiet("Photo deleted!");
+      await patchConfigQuiet({ clients: CFG.clients }, "Photo deleted!");
       renderClients();
     } catch (err) { showToast(err.message, true); }
   });
 }
 
-$("#btn-add-client").onclick = () => {
-  const n = (CFG.clients?.length || 0) + 1;
-  CFG.clients.push({ label: "Client 0" + n, goal: "Fat Loss & Strength", duration: "12 Weeks", desc: "Structured coaching and nutrition tracking.", before: "", after: "" });
+$("#btn-add-client").onclick = async () => {
+  if (!Array.isArray(CFG.clients)) CFG.clients = [];
+  const n = CFG.clients.length + 1;
+  const label = "Client " + String(n).padStart(2, "0");
+  CFG.clients.push({ label, goal: "Fat Loss & Strength", duration: "12 Weeks", desc: "Structured coaching and nutrition tracking.", before: "", after: "" });
   renderClients();
+  const last = $("#clients-list").lastElementChild;
+  if (last) last.scrollIntoView({ behavior: "smooth", block: "center" });
+  try {
+    await patchConfigQuiet({ clients: CFG.clients }, label + " added! Now upload Before & After photos.");
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
+
+$("#btn-save-clients").onclick = async () => {
+  const btn = $("#btn-save-clients");
+  btn.disabled = true;
+  try {
+    await patchConfigQuiet({ clients: CFG.clients }, "Client transformations saved & live!");
+  } catch (err) {
+    showToast(err.message, true);
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 function renderContentFields() {
@@ -641,6 +729,15 @@ function collectFieldsIntoConfig() {
   CFG.email = $("#c-email").value.trim();
   CFG.instagram = $("#c-instagram").value.trim();
   CFG.handle = $("#c-handle").value.trim();
+}
+
+async function patchConfigQuiet(partial, msg = "Saved & live!") {
+  const res = await apiJson("/api/config", {
+    method: "PATCH",
+    body: JSON.stringify({ config: partial })
+  });
+  CFG = res.config;
+  showToast(msg);
 }
 
 async function saveConfigQuiet(msg = "All changes saved & live!") {
