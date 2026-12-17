@@ -555,7 +555,7 @@ footer .ft-brand-txt{font:500 .9375rem/1.3 'Inter',sans-serif;color:var(--tx)}
   <div class="container">
     <div>
       <span class="eyebrow" data-rv="fade">Experience</span>
-      <h2 class="sec-title" data-rv="lines">6 Years of Dedicated Coaching</h2>
+      <h2 class="sec-title" data-rv="lines">6+ Years of Dedicated Coaching</h2>
       <p class="sec-lead" data-rv="fade">A professional journey shaped by hands-on coaching, personalised programming, and a commitment to helping individuals move better, train smarter, and achieve lasting results.</p>
     </div>
     <div class="exp-stats" id="st" data-stagger></div>
@@ -764,7 +764,7 @@ const CFG = {
     ]
   },
   stats: [
-    { count: 6, suffix: " Years", label: "Total Experience" },
+    { count: 6, suffix: "+ Years", label: "Total Experience" },
     { count: 300, suffix: "+", label: "Clients Trained" }
   ],
   exp: [
@@ -962,6 +962,9 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
 }
 
 // Experience
+if (Array.isArray(CFG.stats) && CFG.stats[0] && CFG.stats[0].suffix === " Years") {
+  CFG.stats[0].suffix = "+ Years";
+}
 $("#st").innerHTML = CFG.stats.map(s =>
   '<div class="stat-card" data-rv="card">' +
     '<span class="stat-num count-up" data-count="' + s.count + '" data-suffix="' + s.suffix + '">0' + s.suffix + '</span>' +
@@ -1523,6 +1526,22 @@ function applyLiveConfig(live) {
         if (pEl) pEl.textContent = p.text || "";
       });
     }
+  }
+
+  // Experience stats
+  if (Array.isArray(CFG.stats) && CFG.stats[0] && CFG.stats[0].suffix === " Years") {
+    CFG.stats[0].suffix = "+ Years";
+  }
+  if (Array.isArray(CFG.stats) && CFG.stats.length) {
+    const statEls = $$("#st .stat-num");
+    CFG.stats.forEach((s, idx) => {
+      if (!statEls[idx]) return;
+      statEls[idx].dataset.count = s.count;
+      statEls[idx].dataset.suffix = s.suffix;
+      if (statEls[idx].dataset.animated === "1") {
+        statEls[idx].textContent = s.count + s.suffix;
+      }
+    });
   }
 
   // Services (only re-render if services changed)
