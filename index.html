@@ -998,6 +998,13 @@ $("#svc-wrap").innerHTML =
   '</div>';
 
 // Certifications & Education
+function prioritizeK11Cert(certs) {
+  if (!Array.isArray(certs)) return [];
+  const k11 = certs.filter(c => /k11\s*apt\s*pro/i.test(String(c?.title || "")));
+  const rest = certs.filter(c => !/k11\s*apt\s*pro/i.test(String(c?.title || "")));
+  return [...k11, ...rest];
+}
+CFG.certs = prioritizeK11Cert(CFG.certs);
 const badgeSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5L16.5 21 15 13.5"/></svg>';
 $("#cg").innerHTML = CFG.certs.map(c =>
   '<article class="cert-card" data-rv="card">' +
@@ -1542,6 +1549,17 @@ function applyLiveConfig(live) {
         statEls[idx].textContent = s.count + s.suffix;
       }
     });
+  }
+
+  // Certifications (always keep K11 APT Pro first)
+  if (Array.isArray(CFG.certs) && CFG.certs.length) {
+    CFG.certs = prioritizeK11Cert(CFG.certs);
+    $("#cg").innerHTML = CFG.certs.map(c =>
+      '<article class="cert-card" data-rv="card">' +
+        '<div class="cert-badge">' + badgeSvg + '</div>' +
+        '<div><h3>' + c.title + '</h3><span>' + c.detail + '</span></div>' +
+      '</article>'
+    ).join("");
   }
 
   // Services (only re-render if services changed)
