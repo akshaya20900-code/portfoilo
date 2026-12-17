@@ -991,7 +991,6 @@ $("#svc-wrap").innerHTML =
       '<article class="svc-card">' +
         '<div class="svc-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.dumbbell) + '</div>' +
         '<h3>' + s.title + '</h3>' +
-        (s.desc ? '<p>' + s.desc + '</p>' : '') +
       '</article>'
     ).join("") +
   '</div>';
@@ -1535,7 +1534,6 @@ function applyLiveConfig(live) {
           '<article class="svc-card">' +
             '<div class="svc-ico" aria-hidden="true">' + (ICONS[s.icon] || ICONS.dumbbell) + '</div>' +
             '<h3>' + s.title + '</h3>' +
-            (s.desc ? '<p>' + s.desc + '</p>' : '') +
           '</article>'
         ).join("") +
       '</div>';
