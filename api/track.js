@@ -45,6 +45,9 @@ export default async function handler(req, res) {
   try {
     const result = await recordPageVisit({
       visitorId,
+      sessionId: typeof req.body?.sessionId === 'string' && /^[0-9a-f-]{8,64}$/i.test(req.body.sessionId)
+        ? req.body.sessionId
+        : '',
       dateOverride: req.body?.dateOverride
     });
     return res.status(200).json({ ok: true, ...result });
